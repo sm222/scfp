@@ -5,38 +5,49 @@
 
 #include "gnl.h"
 
+
 //*
 static size_t _read_file(const int fd, scfp_real_data_t* file) {
-  size_t size = 20;
   size_t i = 0;
+  size_t size = 40;
   file->data.raw = calloc(size, sizeof(char*));
   const char* line = NULL;
   do {
     line = get_next_line(fd);
-    file->data.raw[i++] = (char*)line;
+    file->data.raw[i] = (char*)line;
+    if (line) {i++;}
     if (line && i > size / 2) {
       size *= 2;
       file->data.raw = realloc(file->data.raw, (size * sizeof(char*)));
     }
   } while (line);
+  file->data.alocSize = size;
   return i;
 }
 
-static char* s_strdup(const char* s) {
+
+static char* s_strdup(const char* const s) {
   ssize_t l = s_strlen(s);
   if (l == -1)
     return NULL;
   char* str = calloc(l + 1, sizeof(char));
-  memcpy(str, s, l);
+  if (str) {
+    memcpy(str, s, l);
+  }
   return str;
 }
 
 
-scfp_real_data_t* _open_file(const char* name) {
+scfp_real_data_t* _open_file(const char* name, int mode) {
   scfp_real_data_t* file = NULL;
+  if (mode < 1 || mode > 3) {
+    fprintf(stderr, "unknow mode %d\n", mode);
+    return NULL;
+  }
   file = calloc(1, sizeof(*file));
   if (!file) { return NULL; }
   file->status = scfp_valid_file;
+  file->data.mode = mode;
   const int fd = open(name, O_RDONLY);
   if (fd <= 0) {
     perror(name);
@@ -49,6 +60,10 @@ scfp_real_data_t* _open_file(const char* name) {
 
 
 void  _close_file(scfp_real_data_t* file) {
+  if (!file) {
+    fprintf(stderr, "scfp: no file to close\n");
+    return ;
+  }
   for (size_t i = 0; file->data.raw[i]; i++) {
     free(file->data.raw[i]);
   }
@@ -93,13 +108,18 @@ scfp_parsing  _parse_file(scfp_real_data_t* file, scfp_rules_t* rules) {
   return 0;
 }
 
+
 ssize_t _dstr(constDoubleString_t s) {
   ssize_t i = !s ? -1 : 0;
+  if (i == -1) {
+    return i;
+  }
   while (s[i]) {
     i++;
   }
   return i;
 }
+
 
 ssize_t _cp_doubleString(doubleString_t* dest, constDoubleString_t src) {
   ssize_t l = _dstr(src);
@@ -111,6 +131,7 @@ ssize_t _cp_doubleString(doubleString_t* dest, constDoubleString_t src) {
   return size;
 }
 
+
 void  _free_doubleString(doubleString_t str) {
   size_t i = 0;
   for (; str[i]; i++) {
@@ -118,6 +139,7 @@ void  _free_doubleString(doubleString_t str) {
   }
   free(str);
 }
+
 
 scfp_rules_t* _init_rule(name_t name, constDoubleString_t files, constDoubleString_t keywords, constDoubleString_t vars, char escape) {
   scfp_rules_t* rule = calloc(1, sizeof(*rule));
@@ -133,6 +155,7 @@ scfp_rules_t* _init_rule(name_t name, constDoubleString_t files, constDoubleStri
   return rule;
 }
 
+
 void  _end_rule(scfp_rules_t* rule) {
   _free_doubleString(rule->keywords);
   _free_doubleString(rule->reserveVars);
@@ -141,25 +164,15 @@ void  _end_rule(scfp_rules_t* rule) {
   free(rule);
 }
 
+
 const char* _read_line(scfp_real_data_t* file) {
   if (!file) { return NULL; }
   if (file->data.i >= file->data.nbLine) { return NULL; }
   return file->data.raw[file->data.i++];
 }
 
-//todo
-int _test_keywords(scfp_real_data_t* file, scfp_rules_t* rules) {
-  //const char* l = "";
-  (void)rules;
-  (void)file;
-  //while (l) {
-   // l = _read_line(file);
-    //printf(">%s", l);
-  //}
-  return 0;
-}
 
-const char* _read_predefine_var(scfp_rules_t* rules, const char* name) {
+const char* _read_predefine_var(scfp_rules_t* rules, const char* const name) {
   const ssize_t nameLen = find_var_len(name);
   for (size_t i = 0; i < rules->varSize; i++) {
     if (strncmp(name, rules->reserveVars[i], nameLen) == 0 \
@@ -173,12 +186,17 @@ const char* _read_predefine_var(scfp_rules_t* rules, const char* name) {
 # include "scfp_types.h"
 # include <errno.h>
 
+
 int scfp_pars_file(scfp_file file, scfp_rule rule) {
+  if (!file || !rule) {
+    TEST_FILE_RULE(file, rule);
+    return -1;
+  }
   return _parse_file((scfp_real_data_t*)file, (scfp_rules_t*)rule);
 }
 
 
-const char* scfp_get_value(scfp_file file, scfp_rule rule, const char* name) {
+const char* scfp_get_value(scfp_file file, scfp_rule rule, const char* const name) {
   if (!file || !rule || !name) {
     fprintf(stderr, "scfp: missing info\n");
     return "";
@@ -204,8 +222,9 @@ const char* scfp_get_value(scfp_file file, scfp_rule rule, const char* name) {
   return c_file->buffer;
 }
 
-scfp_file   scfp_open_file(const char* path) {
-  return _open_file(path);
+
+scfp_file   scfp_open_file(const char* path, int mode) {
+  return _open_file(path, mode);
 }
 
 
@@ -224,9 +243,19 @@ scfp_rule    scfp_init_rule(const char* name,
   return rules;
 }
 
+void   scfp_show_file(scfp_file file) {
+  scfp_real_data_t* c_file  = file;
+  for (size_t i = 0; i < c_file->data.nbLine; i++) {
+    const size_t j = s_strlen(c_file->data.raw[i]) - 1;
+    fprintf(stderr, "[%.2zu]%.*s|\n", i, (int)j,c_file->data.raw[i]);
+  }
+}
+
+
 void scfp_close_file(scfp_file file) {
   _close_file(file);
 }
+
 
 void scfp_end_rule(scfp_rule rule) {
   _end_rule(rule);
@@ -242,6 +271,7 @@ bool    scfp_set_context(scfp_rule rule, void* context) {
   return true;
 }
 
+
 bool    scfp_set_ft(size_t i, scfp_rule rule, keywordFt ft) {
   if (i >= SCFP_MAX_KEYWORDS || !rule || !ft) {
     fprintf(stderr, "scfp: invalid value\n");
@@ -250,6 +280,7 @@ bool    scfp_set_ft(size_t i, scfp_rule rule, keywordFt ft) {
   _scfp_set_ft(i, rule, ft);
   return true;
 }
+
 
 ssize_t      add_to_buffer(strs* dest, const char* str) {
   if (SCFP_VAR_SIZE - (int)(*dest->current) < 0) {
@@ -263,4 +294,63 @@ ssize_t      add_to_buffer(strs* dest, const char* str) {
   }
   memcpy((dest->buff + *dest->current), str, len);
   return len;
+}
+
+#include "scfp_write.h"
+
+
+ssize_t  scfp_add_to_var_end(scfp_file file, const char* var, const char* value) {
+  if (!file || !var || !value) {
+    fprintf(stderr, "scfp: missing data\n");
+    return -1;
+  }
+  scfp_real_data_t* c_file  = file;
+  if (c_file->data.mode == scfp_read) {
+    fprintf(stderr, "scfp: read only mode\n");
+    return -1;
+  }
+  return 0;
+}
+
+
+static int _test_input(scfp_file file, const char* var, const char* value) {
+  if (!file || !var || !value) {
+    fprintf(stderr, "scfp: missing data\n");
+    return 1;
+  }
+  scfp_real_data_t* c_file  = file;
+  if (c_file->data.mode == scfp_read) {
+    fprintf(stderr, "scfp: read only mode\n");
+    return 1;
+  }
+  return 0;
+}
+
+int  scfp_add_to_var_first(scfp_file file, const char* var, const char* value) {
+  if (_test_input(file, var, value))
+    return 1;
+  _scfp_add_to_var_first(file, var, value);
+  return 0;
+}
+
+
+int  scfp_add_to_var_last(scfp_file file, const char* var, const char* value) {
+  if (_test_input(file, var, value))
+    return 1;
+  _scfp_add_to_var_last(file, var, value);
+  return 0;
+}
+
+int  scfp_rm_to_var_first(scfp_file file, const char* const var) {
+  if (_test_input(file, var, "")) {
+    return 1;
+  }
+  return _scfp_rm_to_var_first(file, var);
+}
+
+int  scfp_rm_to_var_last(scfp_file file, const char* const var) {
+  if (_test_input(file, var, "")) {
+    return 1;
+  }
+  return _scfp_rm_to_var_last(file, var);
 }

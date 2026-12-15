@@ -49,10 +49,13 @@ typedef struct scfp_file_s {
   char*              name;
   char**             raw;
   size_t             nbLine;
+  size_t             alocSize;
   size_t             i;
   size_t             j;
-  //
+  //*               -//
   int                dep;
+  //*               -//
+  int                mode;
 } scfp_file_t;
 
 
@@ -65,6 +68,7 @@ typedef enum {
   scfp_invalid_file,
   scfp_empty_file,
   scfp_buffer_full,
+  scfp_corruption,
 } scfp_data_status;
 
 typedef enum {
@@ -93,7 +97,7 @@ typedef struct scfp_real_data {
 } scfp_real_data_t;
 
 
-scfp_real_data_t* _open_file(name_t);
+scfp_real_data_t* _open_file(name_t, int);
 void              _close_file(scfp_real_data_t*);
 scfp_parsing      _parse_file(scfp_real_data_t*, scfp_rules_t*);
 
@@ -111,5 +115,7 @@ void              _scfp_set_context(scfp_rules_t* rule, void* context);
 void              _scfp_set_ft(size_t i, scfp_rules_t* rule, keywordFt ft);
 
 ssize_t           add_to(scfp_real_data_t* file, char* to, size_t curentLen, const char* s);
+
+ssize_t           find_var(scfp_real_data_t* file, const char* name);
 
 #endif

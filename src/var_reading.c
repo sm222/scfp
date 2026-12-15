@@ -96,7 +96,7 @@ static bool is_valid_keyword(const char* s, const char* keyword, const ssize_t l
 static int test_keyword(scfp_real_data_t* file, const char* s, size_t* dis, ssize_t* total, scfp_rules_t* rule) {
   const size_t len = find_var_len(s);
   //fprintf(stderr, "{%.*s}", (int)len + 1, s);
-  *dis += len;
+  *dis += len + (TOKENSIZE * 2);
   size_t i = 0;
   for ( ; rule->keywords[i]; i++) {
     if (is_valid_keyword(s, rule->keywords[i], len)) { break ; }
@@ -167,9 +167,23 @@ static ssize_t tokensInterpretor(char t, scfp_real_data_t* file, ssize_t* total,
 const char* _read_predefine_var(scfp_rules_t* rules, const char* name);
 
 
+ssize_t find_var(scfp_real_data_t* file, const char* name) {
+  const ssize_t len = s_strlen(name);
+  if (!file) {
+    return -1;
+  }
+  for (size_t i = 0; i < file->data.nbLine; i++) {
+    if (strncmp(name, file->data.raw[i], len) == 0 && file->data.raw[i][len] == ':') {
+      return i;
+    }
+  }
+  return -1;
+}
+
 size_t _get_value(scfp_real_data_t* file, ssize_t* total, const char* name, scfp_rules_t* rule) {
-  if ((int)*total > SCFP_VAR_SIZE || file->data.dep == MAX_RECURSIVE)
+  if ((int)*total > SCFP_VAR_SIZE || file->data.dep == MAX_RECURSIVE) {
     return 0;
+  }
   file->data.dep++;
   const char* line = NULL;
   const size_t nameLen = find_var_len(name);
@@ -194,21 +208,20 @@ size_t _get_value(scfp_real_data_t* file, ssize_t* total, const char* name, scfp
     while (j < lineLen) {
       if (line[j] == rule->escape) {
         if (line[j + 1] == '_') {
-          if (test_keyword(file, line + j + (TOKENSIZE * 2), &j, total, rule)) {
-            break ;
-          }
+          if (test_keyword(file, line + j + (TOKENSIZE * 2), &j, total, rule)) { break ; }
+          else { continue ; }
         }
         j += _get_value(file, total, line + j + TOKENSIZE, rule) + TOKENSIZE;
+        continue ;
       }
       if (line[j] == '\\') {
         tokensInterpretor(line[j + 1], file, total, i);
         j += 2;
+        continue ;
       }
-      else {
-        add_to_c(file, file->buffer, line[j], (*total));
-        (*total)++;
-        j++;
-      }
+      add_to_c(file, file->buffer, line[j], (*total));
+      (*total)++;
+      j++;
     }
     (*total) -= remove_endl(file->buffer);
     line = file->data.raw[i] ? file->data.raw[i + 1] : NULL;
