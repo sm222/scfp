@@ -1,12 +1,24 @@
-NAMEX:.a
+NAMEX:
+  %_T_LINUX\ .a
+  %_T_WINDOWS\ .dll.a
+
+DEV:
+  %_DEV\ -g
 
 CFLAGS:
   -Wall 
   -Werror 
   -Wextra 
-  -g
+  %DEV
 
 ING:
-  test
+
+
+LINUX_COMP:
+  %_T_LINUX\ \ \ cc
+  %_T_WINDOWS\ \ x86_64-w64-mingw32-gcc
+
+CC:
+  %_P_LINUX\ %LINUX_COMP
 
 LIB:

@@ -88,7 +88,7 @@ char* get_next_line(int fd) {
     return (NULL);
   t_val.rv = 0;
   while (ft_find_nl(book) == '0') {
-    bzero(t_val.readtmp, BUFFER_SIZE + 1);
+    memset(t_val.readtmp, 0, BUFFER_SIZE + 1);
     t_val.rv = read(fd, t_val.readtmp, BUFFER_SIZE);
     if (t_val.rv <= 0)
       break ;

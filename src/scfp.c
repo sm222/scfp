@@ -204,7 +204,7 @@ const char* scfp_get_value(scfp_file file, scfp_rule rule, const char* const nam
   scfp_real_data_t* c_file  = file;
   scfp_rules_t*     c_rule  = rule;
   //
-  bzero(c_file->buffer, SCFP_VAR_SIZE);
+  memset(c_file->buffer, 0, SCFP_VAR_SIZE);
   if (c_file->status == scfp_buffer_full) {
     c_file->status = scfp_valid_file;
     fprintf(stderr, "scfp: buffer is full\n");
