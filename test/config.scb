@@ -1,32 +1,5 @@
 NAMEX:.a
 
-ADD:
-  TT$
-
-VEC3:
-  float:x;
-  float:y;
-  float:z;
-  @FOO
-
-BLAH:
-  123
-  @_TEST
-
-#FOO:
-#  @VEC3
-
-CFLAGS:
-  -Wall 
-  -Werror 
-  -Wextra 
-  -g @_HELLO
-
-SETTING:
-  @_EN_CA\ hello
-  @_FR_CA\ bonjour
-  @NOT_SUPORT
-
 ING:
   test
 

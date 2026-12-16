@@ -2,5 +2,5 @@
 
 rule="cc -Wall -Werror -Wextra -g main.c ../scfp.a"
 
-$rule
+cd .. && make re && cd - && $rule
 echo $rule

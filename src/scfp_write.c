@@ -79,6 +79,9 @@ static int move_up(scfp_real_data_t* file, const size_t insert) {
   return 0;
 }
 
+static bool test_var_item(const scfp_real_data_t* file, const size_t p) {
+  return _is_line_valid(file->data.raw[p]) == scfp_next_value;
+}
 
 int  _scfp_rm_to_var_first(scfp_real_data_t* file, const char* const var) {
   const ssize_t varP = find_var(file, var);
@@ -86,8 +89,10 @@ int  _scfp_rm_to_var_first(scfp_real_data_t* file, const char* const var) {
     fprintf(stderr, "scfp: can't add to %s\n", var);
     return -1;
   }
-  rm(file, varP + 1);
-  move_up(file, varP + 1);
+  if (test_var_item(file, varP + 1)) {
+    rm(file, varP + 1);
+    move_up(file, varP + 1);
+  }
   return 0;
 }
 
@@ -98,11 +103,13 @@ int  _scfp_rm_to_var_last(scfp_real_data_t* file, const char* const var) {
     fprintf(stderr, "scfp: can't add to %s\n", var);
     return -1;
   }
-  int shift = varP + 1;
-  while (_is_line_valid(file->data.raw[shift + 1]) == scfp_next_value) {
-    shift++;
+  if (test_var_item(file, varP + 1)) {
+    int shift = varP + 1;
+    while (_is_line_valid(file->data.raw[shift + 1]) == scfp_next_value) {
+      shift++;
+    }
+    rm(file, shift);
+    move_up(file, shift);
   }
-  rm(file, shift);
-  move_up(file, shift);
   return 0;
 }
