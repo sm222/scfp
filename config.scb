@@ -22,4 +22,4 @@ LINUX_COMP:
 CC:
   %_P_LINUX\ %LINUX_COMP
 
-DLIB:
+DLIB:-static-libgcc
