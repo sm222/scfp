@@ -1,6 +1,6 @@
 NAMEX:
   %_T_LINUX\ .a
-  %_T_WINDOWS\ .dll.a
+  %_T_WINDOWS\ .a
 
 DEV:
   %_DEV\ -g
@@ -9,8 +9,7 @@ CFLAGS:
   -Wall 
   -Werror 
   -Wextra 
-  -fPIC 
-  -static-libgcc 
+  -static-libgcc -static-libstdc++ -c -fPIC 
   %DEV
 
 ING:
@@ -23,4 +22,4 @@ LINUX_COMP:
 CC:
   %_P_LINUX\ %LINUX_COMP
 
-DLIB:-static-libgcc
+DLIB: -static-libgcc -static-libstdc++
