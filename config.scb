@@ -9,6 +9,7 @@ CFLAGS:
   -Wall 
   -Werror 
   -Wextra 
+  -fPIC 
   %DEV
 
 ING:
@@ -21,4 +22,4 @@ LINUX_COMP:
 CC:
   %_P_LINUX\ %LINUX_COMP
 
-LIB:
+DLIB:

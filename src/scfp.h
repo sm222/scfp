@@ -3,6 +3,10 @@
 
 # include "scfp_types.h"
 
+# ifdef __cplusplus
+extern "C" {
+# endif
+
 scfp_file    scfp_open_file(const char* path, int mode);
 scfp_rule    scfp_init_rule(const char* name,
           const char* const* filesEx, const char* const* validKeywords,
@@ -28,5 +32,9 @@ int          scfp_rm_to_var_first(scfp_file file, const char* const var);
 int          scfp_rm_to_var_last(scfp_file file, const char* const var);
 
 void         scfp_show_file(scfp_file file);
+
+# ifdef __cplusplus
+  }
+# endif
 
 #endif
