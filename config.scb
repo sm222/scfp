@@ -10,6 +10,7 @@ CFLAGS:
   -Werror 
   -Wextra 
   -fPIC 
+  -static-libgcc 
   %DEV
 
 ING:
