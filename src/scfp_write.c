@@ -1,6 +1,17 @@
 #include "scfp_write.h"
 #include <stdlib.h>
 
+static size_t get_var_len(scfp_real_data_t* file, size_t index) {
+  size_t i = 0;
+  while (_is_line_valid(file->data.raw[index + i]) == scfp_next_value) {
+    i++;
+  }
+  fprintf(stderr, "^%s\n", file->data.raw[index + i - 1]);
+  return i;
+}
+
+
+
 
 static int move_down(scfp_real_data_t* file, const size_t insert) {
   const size_t sizeToMove = file->data.nbLine - insert;
@@ -24,18 +35,27 @@ static int copy(scfp_real_data_t* file, const size_t p, const char* const s) {
   return 0;
 }
 
+
+static int _grow_file(scfp_real_data_t* file) {
+  if (file->data.nbLine > file->data.alocSize / 2) {
+    file->data.raw = realloc(file->data.raw, sizeof(*file->data.raw) * (file->data.alocSize * 2));
+    if (!file->data.raw) {
+      file->status = scfp_corruption;
+      return 1;
+    }
+  }
+  return 0;
+}
+
 int  _scfp_add_to_var_first(scfp_real_data_t* file, const char* const var, const char* const data) {
   const ssize_t varP = find_var(file, var);
   if (varP == -1) {
     fprintf(stderr, "scfp: can't add to %s\n", var);
     return -1;
   }
-  if (file->data.nbLine > file->data.alocSize / 2) {
-    file->data.raw = realloc(file->data.raw, sizeof(*file->data.raw) * (file->data.alocSize * 2));
-    if (!file->data.raw) {
-      file->status = scfp_corruption;
-      return -1;
-    }
+  if (_grow_file(file)) {
+    fprintf(stderr, "scfp: grow_file\n");
+    return 1;
   }
   move_down(file, varP + 1);
   copy(file, varP + 1, data);
@@ -49,12 +69,9 @@ int  _scfp_add_to_var_last(scfp_real_data_t* file, const char* const var, const 
     fprintf(stderr, "scfp: can't add to %s\n", var);
     return -1;
   }
-  if (file->data.nbLine > file->data.alocSize / 2) {
-    file->data.raw = realloc(file->data.raw, sizeof(*file->data.raw) * (file->data.alocSize * 2));
-    if (!file->data.raw) {
-      file->status = scfp_corruption;
-      return -1;
-    }
+  if (_grow_file(file)) {
+    fprintf(stderr, "scfp: grow_file\n");
+    return 1;
   }
   int shift = varP + 1;
   while (_is_line_valid(file->data.raw[shift]) == scfp_next_value) {
@@ -112,4 +129,48 @@ int  _scfp_rm_to_var_last(scfp_real_data_t* file, const char* const var) {
     move_up(file, shift);
   }
   return 0;
+}
+
+
+bool _scfp_add_var(scfp_real_data_t* file, const char *const name) {
+  if (_grow_file(file)) {
+    fprintf(stderr, "scfp: grow_file\n");
+    return false;
+  }
+  if (!name) {
+    fprintf(stderr, "scfp: missing name\n");
+    return false;
+  }
+  size_t nameLen = strlen(name);
+  file->data.raw[file->data.nbLine] = calloc(2, sizeof(char));
+  file->data.raw[file->data.nbLine + 1] = calloc(nameLen + 3, sizeof(char));
+  if (!file->data.raw[file->data.nbLine] || !file->data.raw[file->data.nbLine + 1]) {
+    return false;
+  }
+  //
+  file->data.raw[file->data.nbLine][0] = '\n';
+  memcpy(file->data.raw[file->data.nbLine + 1], name, nameLen);
+  memcpy(file->data.raw[file->data.nbLine + 1] + nameLen, ":\n", 3);
+  file->data.nbLine += 2;
+  return true;
+}
+
+
+
+bool _scfp_remove_var(scfp_real_data_t* file, const char *const name) {
+  const ssize_t varP = find_var(file, name);
+  if (varP == -1) {
+    fprintf(stderr, "scfp: can't find %s\n", name);
+    return false;
+  }
+  const size_t dell = get_var_len(file, varP + 1) + 1;
+  const size_t remid = file->data.nbLine - ( varP + dell);
+  for (size_t i = 0; i < dell; i++) {
+    free(file->data.raw[i + varP]);
+    file->data.raw[i + varP] = NULL;
+  }
+  memmove(file->data.raw + varP, file->data.raw + dell + varP, remid * sizeof(char*));
+  memset(file->data.raw + dell + varP, 0, remid * sizeof(char*));
+  file->data.nbLine -= dell;
+  return true;
 }

@@ -24,14 +24,21 @@ void         scfp_end_rule(scfp_rule rule);
 
 ssize_t      add_to_buffer(strs* dest, const char* str);
 
+bool         scfp_add_var(scfp_file file, const char* const name);
+bool         scfp_rm_var(scfp_file file, const char* const name);
+//
+
 int          scfp_add_to_var_first(scfp_file file, const char* var, const char* value);
 int          scfp_add_to_var_last(scfp_file file, const char* var, const char* value);
-
+//
 //
 int          scfp_rm_to_var_first(scfp_file file, const char* const var);
 int          scfp_rm_to_var_last(scfp_file file, const char* const var);
 
 void         scfp_show_file(scfp_file file);
+
+
+
 
 # ifdef __cplusplus
   }
