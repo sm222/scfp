@@ -402,3 +402,23 @@ bool  scfp_rm_var(scfp_file file, const char* const name) {
   }
   return _scfp_remove_var(file, name);
 }
+
+
+
+int  scfp_export_file(scfp_file file) {
+  if (!file) {
+    return 1;
+  }
+  scfp_real_data_t* c_file  = file;
+  const int fd = open(c_file->data.name, O_CREAT | O_TRUNC | O_RDWR, 0644);
+  if (fd <= 0) {
+    perror(c_file->data.name);
+    return 1;
+  }
+  for (size_t i = 0; c_file->data.raw[i]; i++) {
+    const size_t l = s_strlen(c_file->data.raw[i]);
+    write(fd, c_file->data.raw[i], l);
+  }
+  close(fd);
+  return 0;
+}

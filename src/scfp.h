@@ -13,6 +13,10 @@ scfp_rule    scfp_init_rule(const char* name,
           const char* const* preDefineVar, char escapeCar);
 
 
+int          scfp_export_file(scfp_file file);
+//int          scfp_export_file_new(scfp_file file, const char* const path);
+
+
 int          scfp_pars_file(scfp_file file, scfp_rule rule);
 const char*  scfp_get_value(scfp_file file, scfp_rule rule, const char* name);
 
