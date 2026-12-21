@@ -258,7 +258,12 @@ void scfp_close_file(scfp_file file) {
 
 
 void scfp_end_rule(scfp_rule rule) {
-  _end_rule(rule);
+  if (rule) {
+    _end_rule(rule);
+  }
+  else {
+    fprintf(stderr, "scfp: no rule to free\n");
+  }
 }
 
 
