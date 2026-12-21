@@ -16,6 +16,8 @@ scfp_rule    scfp_init_rule(const char* name,
 int          scfp_pars_file(scfp_file file, scfp_rule rule);
 const char*  scfp_get_value(scfp_file file, scfp_rule rule, const char* name);
 
+ssize_t      scfp_is_var_in_file(scfp_file file, const char* const name);
+
 bool         scfp_set_context(scfp_rule rule, void* context);
 bool         scfp_set_ft(size_t i, scfp_rule rule, keywordFt ft);
 

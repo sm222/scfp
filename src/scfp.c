@@ -222,6 +222,23 @@ const char* scfp_get_value(scfp_file file, scfp_rule rule, const char* const nam
   return c_file->buffer;
 }
 
+ssize_t scfp_is_var_in_file(scfp_file file, const char* const name) {
+  if (!name || !file) {
+    return -1;
+  }
+  scfp_real_data_t* c_file = file;
+  const size_t nameLen = find_var_len(name);
+  ssize_t i = 0;
+  while (c_file->data.raw[i]) {
+    if (strncmp(c_file->data.raw[i], name, nameLen) == 0 && \
+      c_file->data.raw[i][nameLen] == ':') {
+        return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
 
 scfp_file   scfp_open_file(const char* path, int mode) {
   return _open_file(path, mode);
