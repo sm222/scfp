@@ -355,6 +355,14 @@ int  scfp_rm_to_var_last(scfp_file file, const char* const var) {
   return _scfp_rm_to_var_last(file, var);
 }
 
+bool scfp_rm_var_data(scfp_file file, const char* const name) {
+  if (!file) {
+    fprintf(stderr, "missing file\n");
+    return false;
+  }
+  return _scfp_rm_var_data(file, name);
+}
+
 
 bool  scfp_add_var(scfp_file file, const char* const name) {
   if (!file) {

@@ -27,6 +27,7 @@ ssize_t      add_to_buffer(strs* dest, const char* str);
 bool         scfp_add_var(scfp_file file, const char* const name);
 bool         scfp_rm_var(scfp_file file, const char* const name);
 //
+bool         scfp_rm_var_data(scfp_file file, const char* const name);
 
 int          scfp_add_to_var_first(scfp_file file, const char* var, const char* value);
 int          scfp_add_to_var_last(scfp_file file, const char* var, const char* value);

@@ -132,7 +132,7 @@ int  _scfp_rm_to_var_last(scfp_real_data_t* file, const char* const var) {
 }
 
 
-bool _scfp_add_var(scfp_real_data_t* file, const char *const name) {
+bool _scfp_add_var(scfp_real_data_t* file, const char* const name) {
   if (_grow_file(file)) {
     fprintf(stderr, "scfp: grow_file\n");
     return false;
@@ -155,16 +155,32 @@ bool _scfp_add_var(scfp_real_data_t* file, const char *const name) {
   return true;
 }
 
+bool _scfp_rm_var_data(scfp_real_data_t* file, const char* const name) {
+  const ssize_t varP = find_var(file, name);
+  if (varP == -1) {
+    fprintf(stderr, "scfp: can't find %s\n", name);
+    return false;
+  }
+  const size_t dell = get_var_len(file, varP + 1);
+  const size_t remid = file->data.nbLine - (varP + dell + 1);
+  for (size_t i = 0; i < dell; i++) {
+    free(file->data.raw[i + varP + 1]);
+    file->data.raw[i + varP + 1] = NULL;
+  }
+  memmove(file->data.raw + varP + 1, file->data.raw + dell + varP + 1, remid * sizeof(char*));
+  memset(file->data.raw + dell + varP + 1, 0, remid * sizeof(char*));
+  file->data.nbLine -= dell;
+  return true;
+}
 
-
-bool _scfp_remove_var(scfp_real_data_t* file, const char *const name) {
+bool _scfp_remove_var(scfp_real_data_t* file, const char* const name) {
   const ssize_t varP = find_var(file, name);
   if (varP == -1) {
     fprintf(stderr, "scfp: can't find %s\n", name);
     return false;
   }
   const size_t dell = get_var_len(file, varP + 1) + 1;
-  const size_t remid = file->data.nbLine - ( varP + dell);
+  const size_t remid = file->data.nbLine - (varP + dell);
   for (size_t i = 0; i < dell; i++) {
     free(file->data.raw[i + varP]);
     file->data.raw[i + varP] = NULL;
