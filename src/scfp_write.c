@@ -31,11 +31,11 @@ static int copy(scfp_real_data_t* file, const size_t p, const char* const s) {
     fprintf(stderr, "scfp: line not empty %zu\n", p);
     return  2;
   }
-  file->data.raw[p] = calloc(sizeof(char), len + 3);
+  file->data.raw[p] = calloc(sizeof(char), len + 4);
   if (!file->data.raw[p]) {
     return 1;
   }
-  snprintf(file->data.raw[p], len + 3, "  %s", s);
+  snprintf(file->data.raw[p], len + 3, "  %s\n", s);
   return 0;
 }
 
