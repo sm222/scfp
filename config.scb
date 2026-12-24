@@ -9,7 +9,7 @@ CFLAGS:
   -Wall 
   -Werror 
   -Wextra 
-  -static-libgcc -static-libstdc++ -c -fPIC 
+  -static-libgcc -static-libstdc++ -c -fPIC -g 
   %DEV
 
 ING:

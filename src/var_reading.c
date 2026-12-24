@@ -172,7 +172,7 @@ ssize_t find_var(scfp_real_data_t* file, const char* name) {
   if (!file) {
     return -1;
   }
-  for (size_t i = 0; i < file->data.nbLine; i++) {
+  for (size_t i = 0; file->data.raw[i]; i++) {
     if (strncmp(name, file->data.raw[i], len) == 0 && file->data.raw[i][len] == ':') {
       return i;
     }
@@ -203,9 +203,12 @@ size_t _get_value(scfp_real_data_t* file, ssize_t* total, const char* name, scfp
   size_t j = nameLen + 1;
   bool nlValid = false;
   do {
-    const size_t lineLen = s_strlen(line);
+    const ssize_t lineLen = s_strlen(line);
+    if (lineLen == -1) {
+      break ;
+    }
     nlValid = false;
-    while (j < lineLen) {
+    while (j < (size_t)lineLen) {
       if (line[j] == rule->escape) {
         if (line[j + 1] == '_') {
           if (test_keyword(file, line + j + (TOKENSIZE * 2), &j, total, rule)) { break ; }

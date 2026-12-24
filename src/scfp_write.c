@@ -6,12 +6,16 @@ static size_t get_var_len(scfp_real_data_t* file, size_t index) {
   while (_is_line_valid(file->data.raw[index + i]) == scfp_next_value) {
     i++;
   }
-  fprintf(stderr, "^%s\n", file->data.raw[index + i - 1]);
+  //fprintf(stderr, "^%s\n", file->data.raw[index + i - 1]);
   return i;
 }
 
 
+inline static void null_end(scfp_real_data_t* file) {
+  file->data.raw[file->data.nbLine] = NULL;
+}
 
+#define null_endl null_end(file)
 
 static int move_down(scfp_real_data_t* file, const size_t insert) {
   const size_t sizeToMove = file->data.nbLine - insert;
@@ -27,11 +31,11 @@ static int copy(scfp_real_data_t* file, const size_t p, const char* const s) {
     fprintf(stderr, "scfp: line not empty %zu\n", p);
     return  2;
   }
-  file->data.raw[p] = calloc(sizeof(char), len + 1);
+  file->data.raw[p] = calloc(sizeof(char), len + 3);
   if (!file->data.raw[p]) {
     return 1;
   }
-  memcpy(file->data.raw[p], s, len);
+  snprintf(file->data.raw[p], len + 3, "  %s", s);
   return 0;
 }
 
@@ -43,6 +47,7 @@ static int _grow_file(scfp_real_data_t* file) {
       file->status = scfp_corruption;
       return 1;
     }
+    file->data.alocSize *= 2;
   }
   return 0;
 }
@@ -141,6 +146,10 @@ bool _scfp_add_var(scfp_real_data_t* file, const char* const name) {
     fprintf(stderr, "scfp: missing name\n");
     return false;
   }
+  if (find_var(file, name) > -1) {
+    fprintf(stderr, "scfp: %s allready in file\n", name);
+    return false;
+  }
   size_t nameLen = strlen(name);
   file->data.raw[file->data.nbLine] = calloc(2, sizeof(char));
   file->data.raw[file->data.nbLine + 1] = calloc(nameLen + 3, sizeof(char));
@@ -149,8 +158,7 @@ bool _scfp_add_var(scfp_real_data_t* file, const char* const name) {
   }
   //
   file->data.raw[file->data.nbLine][0] = '\n';
-  memcpy(file->data.raw[file->data.nbLine + 1], name, nameLen);
-  memcpy(file->data.raw[file->data.nbLine + 1] + nameLen, ":\n", 3);
+  snprintf(file->data.raw[file->data.nbLine + 1], nameLen + 3, "%s:\n", name);
   file->data.nbLine += 2;
   return true;
 }
@@ -162,14 +170,18 @@ bool _scfp_rm_var_data(scfp_real_data_t* file, const char* const name) {
     return false;
   }
   const size_t dell = get_var_len(file, varP + 1);
-  const size_t remid = file->data.nbLine - (varP + dell + 1);
-  for (size_t i = 0; i < dell; i++) {
-    free(file->data.raw[i + varP + 1]);
-    file->data.raw[i + varP + 1] = NULL;
+  //fprintf(stderr, "dell -> %zu\n", dell);
+  if (dell) {
+    const size_t move = file->data.nbLine - (varP + 1 + dell);
+    //fprintf(stderr, "mv-> %zu\n", dell);
+    for (size_t i = 0; i < dell; i++) {
+      free(file->data.raw[i + varP + 1]);
+      file->data.raw[i + varP + 1] = NULL;
+    }
+    memmove(file->data.raw + varP + 1, file->data.raw + dell + varP + 1, move * sizeof(char*));
+    memset(file->data.raw + varP + 1 + move, 0, dell * sizeof(char*));
+    file->data.nbLine -= dell;
   }
-  memmove(file->data.raw + varP + 1, file->data.raw + dell + varP + 1, remid * sizeof(char*));
-  memset(file->data.raw + dell + varP + 1, 0, remid * sizeof(char*));
-  file->data.nbLine -= dell;
   return true;
 }
 
@@ -186,7 +198,7 @@ bool _scfp_remove_var(scfp_real_data_t* file, const char* const name) {
     file->data.raw[i + varP] = NULL;
   }
   memmove(file->data.raw + varP, file->data.raw + dell + varP, remid * sizeof(char*));
-  memset(file->data.raw + dell + varP, 0, remid * sizeof(char*));
+  memset(file->data.raw + dell + varP, 0, (remid) * sizeof(char*));
   file->data.nbLine -= dell;
   return true;
 }

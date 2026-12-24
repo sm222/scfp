@@ -17,8 +17,12 @@ static size_t _read_file(const int fd, scfp_real_data_t* file) {
     file->data.raw[i] = (char*)line;
     if (line) {i++;}
     if (line && i > size / 2) {
+      file->data.raw = realloc(file->data.raw, ((size * 2) * sizeof(char*)));
+      if (file->data.raw) {
+        perror("realloc");
+      }
+      memset(file->data.raw + size, 0, sizeof(char*) * size);
       size *= 2;
-      file->data.raw = realloc(file->data.raw, (size * sizeof(char*)));
     }
   } while (line);
   file->data.alocSize = size;
@@ -262,9 +266,10 @@ scfp_rule    scfp_init_rule(const char* name,
 
 void   scfp_show_file(scfp_file file) {
   scfp_real_data_t* c_file  = file;
-  for (size_t i = 0; i < c_file->data.nbLine; i++) {
-    const size_t j = s_strlen(c_file->data.raw[i]) - 1;
-    fprintf(stderr, "[%.2zu]%.*s|\n", i, (int)j,c_file->data.raw[i]);
+  for (size_t i = 0; i < c_file->data.alocSize; i++) {
+    const ssize_t j = s_strlen(c_file->data.raw[i]);
+    if (j != -1)
+      fprintf(stderr, "[%.2zu]%.*s|\n", i, (int)j - 1, c_file->data.raw[i]);
   }
 }
 
@@ -415,6 +420,7 @@ int  scfp_export_file(scfp_file file) {
     perror(c_file->data.name);
     return 1;
   }
+  fprintf(stderr, "-> %zu\n", c_file->data.nbLine);
   for (size_t i = 0; c_file->data.raw[i]; i++) {
     const size_t l = s_strlen(c_file->data.raw[i]);
     write(fd, c_file->data.raw[i], l);
