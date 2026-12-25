@@ -3,7 +3,7 @@
 # include <unistd.h>
 # include <fcntl.h>
 
-#include "gnl.h"
+# include "gnl.h"
 
 
 //*
@@ -15,13 +15,14 @@ static size_t _read_file(const int fd, scfp_real_data_t* file) {
   do {
     line = get_next_line(fd);
     file->data.raw[i] = (char*)line;
-    if (line) {i++;}
-    if (line && i > size / 2) {
+    if (line) {
+      i++;
       char* test = strrchr(line, '\r');
-      if (*(test + 1) == '\n') {
-        fprintf(stderr, "rm \\r\n");
+      if (test && *(test + 1) == '\n') {
         memcpy(test, "\n", 2);
       }
+    }
+    if (line && i > size / 2) {
       file->data.raw = realloc(file->data.raw, ((size * 2) * sizeof(char*)));
       if (file->data.raw) {
         perror("realloc");
