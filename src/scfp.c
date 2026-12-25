@@ -17,6 +17,11 @@ static size_t _read_file(const int fd, scfp_real_data_t* file) {
     file->data.raw[i] = (char*)line;
     if (line) {i++;}
     if (line && i > size / 2) {
+      char* test = strrchr(line, '\r');
+      if (*(test + 1) == '\n') {
+        fprintf(stderr, "rm \\r\n");
+        memcpy(test, "\n", 2);
+      }
       file->data.raw = realloc(file->data.raw, ((size * 2) * sizeof(char*)));
       if (file->data.raw) {
         perror("realloc");
