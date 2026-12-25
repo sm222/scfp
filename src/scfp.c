@@ -90,8 +90,25 @@ static inline bool _valid(int prev, int now) {
 }
 
 
+static bool is_type_valid(scfp_real_data_t* file, scfp_rules_t* rules) {
+  const char* test = strrchr(file->data.name, '.');
+  if (test == NULL) {
+    return false;
+  }
+  for (size_t i = 0; rules->validFiles[i]; i++) {
+    if (strcmp(test + 1, rules->validFiles[i]) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 scfp_parsing  _parse_file(scfp_real_data_t* file, scfp_rules_t* rules) {
   size_t i = 0;
+  if (!is_type_valid(file, rules)) {
+    fprintf(stderr, "scfp: file formart is not valid\n");
+    return 1;
+  }
   int prev = scfp_empty_line;
   while (file->data.raw[i]) {
     const char* l = file->data.raw[i];

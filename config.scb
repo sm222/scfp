@@ -13,7 +13,7 @@ CFLAGS:
   %DEV
 
 ING:
-
+  test!
 
 LINUX_COMP:
   %_T_LINUX\ \ \ cc
@@ -22,4 +22,4 @@ LINUX_COMP:
 CC:
   %_P_LINUX\ %LINUX_COMP
 
-DLIB: -static-libgcc -static-libstdc++
+LIB: -static-libgcc -static-libstdc++

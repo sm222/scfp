@@ -35,7 +35,7 @@ static int copy(scfp_real_data_t* file, const size_t p, const char* const s) {
   if (!file->data.raw[p]) {
     return 1;
   }
-  snprintf(file->data.raw[p], len + 3, "  %s\n", s);
+  snprintf(file->data.raw[p], len + 4, "  %s\n", s);
   return 0;
 }
 
