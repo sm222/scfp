@@ -10,16 +10,14 @@ static size_t _read_file(FILE* f, scfp_real_data_t* file) {
   size_t i = 0;
   size_t size = 40;
   file->data.raw = calloc(size, sizeof(char*));
-  ssize_t readSize = 0;
   char* line = NULL;
   do {
-    line = NULL;
-    line = get_next_line(f);
+    line =  get_next_line(f);
     file->data.raw[i] = line;
-    if (line) {
+    if (file->data.raw[i]) {
       i++;
     }
-    if (line && i > size / 2) {
+    if (i > size / 2) {
       file->data.raw = realloc(file->data.raw, ((size * 2) * sizeof(char*)));
       if (file->data.raw) {
         perror("realloc");
@@ -27,7 +25,7 @@ static size_t _read_file(FILE* f, scfp_real_data_t* file) {
       memset(file->data.raw + size, 0, sizeof(char*) * size);
       size *= 2;
     }
-  } while (readSize < 0);
+  } while (line);
   file->data.alocSize = size;
   return i;
 }
@@ -289,7 +287,7 @@ void   scfp_show_file(scfp_file file) {
   for (size_t i = 0; i < c_file->data.alocSize; i++) {
     const ssize_t j = s_strlen(c_file->data.raw[i]);
     if (j != -1)
-      fprintf(stderr, "[%.2zu]%.*s|\n", i, (int)j - 1, c_file->data.raw[i]);
+      fprintf(stderr, "[%.2zu]%.*s\n", i, (int)j - 1, c_file->data.raw[i]);
   }
 }
 

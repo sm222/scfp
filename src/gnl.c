@@ -9,7 +9,7 @@ typedef struct s_info {
   char*  tmp;
   char*  tmp2;
   char   readtmp[BUFFER_SIZE + 1];
-  int    rv;
+  size_t rv;
   size_t  cut;
 }  t_info;
 
@@ -34,7 +34,9 @@ static char* ft_strjoin(char* sfree, char* s2) {
     new[s1_i] = sfree[s1_i];
   if (*new == 0)
     new = ft_sfree(new);
-  return (ft_sfree(sfree), new);
+ // fprintf(stderr, "new>%s<new\n", new);
+  ft_sfree(sfree);
+  return (new);
 }
 
 static char* ft_tiny_split(char* s, size_t* cut) {
@@ -50,6 +52,7 @@ static char* ft_tiny_split(char* s, size_t* cut) {
   *cut = i;
   while (i--)
     new[i] = s[i];
+  //fprintf(stderr, "Tnew>%s<Tnew\n", new);
   return (new);
 }
 
@@ -73,6 +76,7 @@ static char* safe_return(char**  book, t_info* t_val) {
   t_val->tmp2 = *book;
   *book = ft_strjoin(NULL, *book + t_val->cut);
   t_val->tmp2 = ft_sfree(t_val->tmp2);
+  //fprintf(stderr, "line>%s<\n", t_val->tmp);
   return (t_val->tmp);
 }
 
@@ -80,22 +84,21 @@ char* get_next_line(FILE* file) {
   static char* book = NULL;
   t_info    t_val;
 
-  if (BUFFER_SIZE <= 0) {
-    return (book = ft_sfree(book));
+  if (book == NULL) {
+    book = calloc(1, 1);
   }
   t_val.rv = 0;
   while (ft_find_nl(book) == '0') {
     memset(t_val.readtmp, 0, BUFFER_SIZE + 1);
     t_val.rv = fread(t_val.readtmp, sizeof(char), BUFFER_SIZE, file);
-    if (t_val.rv <= 0) {
-      break ;
-    }
     book = ft_strjoin(book, t_val.readtmp);
     if (!book) {
       return (NULL);
     }
+    if (t_val.rv == 0)
+      break ;
   }
-  if (t_val.rv == -1 || (t_val.rv <= 0 && *book == 0)) {
+  if (book && *book == 0) {
     book = ft_sfree(book);
     return (NULL);
   }
