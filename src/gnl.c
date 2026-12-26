@@ -76,25 +76,24 @@ static char* safe_return(char**  book, t_info* t_val) {
   return (t_val->tmp);
 }
 
-char* get_next_line(int fd) {
+char* get_next_line(FILE* file) {
   static char* book = NULL;
   t_info    t_val;
 
-  if (fd < 0 || BUFFER_SIZE <= 0 || fd > 255)
+  if (BUFFER_SIZE <= 0) {
     return (book = ft_sfree(book));
-  if (!book)
-    book = calloc(1, sizeof(char));
-  if (!book)
-    return (NULL);
+  }
   t_val.rv = 0;
   while (ft_find_nl(book) == '0') {
     memset(t_val.readtmp, 0, BUFFER_SIZE + 1);
-    t_val.rv = read(fd, t_val.readtmp, BUFFER_SIZE);
-    if (t_val.rv <= 0)
+    t_val.rv = fread(t_val.readtmp, sizeof(char), BUFFER_SIZE, file);
+    if (t_val.rv <= 0) {
       break ;
+    }
     book = ft_strjoin(book, t_val.readtmp);
-    if (!book)
+    if (!book) {
       return (NULL);
+    }
   }
   if (t_val.rv == -1 || (t_val.rv <= 0 && *book == 0)) {
     book = ft_sfree(book);

@@ -9,6 +9,8 @@
 # define B_SIZE 101
 # define BUFFER_SIZE 200
 
-char* get_next_line(int fd);
+# include <stdio.h>
+
+char* get_next_line(FILE* file);
 
 #endif

@@ -5,22 +5,19 @@
 
 # include "gnl.h"
 
-
 //*
-static size_t _read_file(const int fd, scfp_real_data_t* file) {
+static size_t _read_file(FILE* f, scfp_real_data_t* file) {
   size_t i = 0;
   size_t size = 40;
   file->data.raw = calloc(size, sizeof(char*));
-  const char* line = NULL;
+  ssize_t readSize = 0;
+  char* line = NULL;
   do {
-    line = get_next_line(fd);
-    file->data.raw[i] = (char*)line;
+    line = NULL;
+    line = get_next_line(f);
+    file->data.raw[i] = line;
     if (line) {
       i++;
-      char* test = strrchr(line, '\r');
-      if (test && *(test + 1) == '\n') {
-        memcpy(test, "\n", 2);
-      }
     }
     if (line && i > size / 2) {
       file->data.raw = realloc(file->data.raw, ((size * 2) * sizeof(char*)));
@@ -30,7 +27,7 @@ static size_t _read_file(const int fd, scfp_real_data_t* file) {
       memset(file->data.raw + size, 0, sizeof(char*) * size);
       size *= 2;
     }
-  } while (line);
+  } while (readSize < 0);
   file->data.alocSize = size;
   return i;
 }
@@ -58,13 +55,13 @@ scfp_real_data_t* _open_file(const char* name, int mode) {
   if (!file) { return NULL; }
   file->status = scfp_valid_file;
   file->data.mode = mode;
-  const int fd = open(name, O_RDONLY);
-  if (fd <= 0) {
+  FILE* f = fopen(name, "rb");
+  if (f == NULL) {
     perror(name);
     return file;
   }
   file->data.name = s_strdup(name);
-  file->data.nbLine = _read_file(fd, file);
+  file->data.nbLine = _read_file(f, file);
   return file;
 }
 
@@ -438,16 +435,15 @@ int  scfp_export_file(scfp_file file) {
     return 1;
   }
   scfp_real_data_t* c_file  = file;
-  const int fd = open(c_file->data.name, O_CREAT | O_TRUNC | O_RDWR, 0644);
-  if (fd <= 0) {
+  FILE* f = fopen(c_file->data.name, "w+b");
+  if (f == NULL) {
     perror(c_file->data.name);
     return 1;
   }
   fprintf(stderr, "-> %zu\n", c_file->data.nbLine);
   for (size_t i = 0; c_file->data.raw[i]; i++) {
-    const size_t l = s_strlen(c_file->data.raw[i]);
-    write(fd, c_file->data.raw[i], l);
+    fprintf(f, "%s", c_file->data.raw[i]);
   }
-  close(fd);
+  fclose(f);
   return 0;
 }
